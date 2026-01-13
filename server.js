@@ -1,5 +1,5 @@
 import express from "express"
-
+import cors from "cors" 
 import "dotenv/config";
 import { PrismaClient } from '@prisma/client'
 
@@ -9,6 +9,7 @@ export { prisma }
 
 const app = express()
 app.use(express.json())
+app.use(cors())
 
 
 app.post('/usuarios', async (req, res)=> {
@@ -58,7 +59,7 @@ app.get('/usuarios', async (req, res) => {
 
     let users = []
 
-    if (req.query) {
+    if (req.query && (req.query.name || req.query.email || req.query.age)) {
         users = await prisma.user.findMany({
             where: {
                 name: req.query.name,
@@ -66,10 +67,9 @@ app.get('/usuarios', async (req, res) => {
                 age: req.query.age,
             }
     }) 
-} else {
-    const users = await prisma.user.findMany()
-
-}
+    } else {
+        users = await prisma.user.findMany()
+    }
      res.status(200).json(users)
 
 })
